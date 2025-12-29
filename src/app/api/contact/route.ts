@@ -2,8 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
 import * as z from "zod";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 const contactSchema = z.object({
   name: z.string().min(2).max(100),
   email: z.string().email(),
@@ -26,8 +24,11 @@ export async function POST(request: NextRequest) {
 
     const { name, email, message } = validationResult.data;
 
+    // Initialize Resend
+    const resend = new Resend(process.env.RESEND_API_KEY);
+
     // Send email using Resend
-    const data = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: "Portfolio Contact <onboarding@resend.dev>",
       to: process.env.CONTACT_EMAIL || "ovidioromero66@gmail.com",
       replyTo: email,
@@ -64,8 +65,15 @@ export async function POST(request: NextRequest) {
       `,
     });
 
+    if (error) {
+      return NextResponse.json(
+        { error: "Failed to send email" },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json(
-      { success: true, messageId: data.id },
+      { success: true, messageId: data?.id },
       { status: 200 }
     );
   } catch (error) {
