@@ -1,0 +1,6 @@
+# robots.txt for ovidioromero.dev
+
+User-agent: *
+Allow: /
+
+Sitemap: https://ovidioromero.dev/sitemap.xml
